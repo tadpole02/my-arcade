@@ -79,6 +79,10 @@
     -webkit-tap-highlight-color: transparent;
   }
   .help-touch { display: none; }
+  #nowRoom { display: none; font-size: 13px; color: var(--muted); }
+  #nowRoom b { color: var(--accent); font-weight: 700; }
+  /* 버튼을 빠르게 두 번 눌러도 화면이 확대되지 않게 */
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
   /* ── 휴대폰 화면: 패널을 접을 수 있게 ── */
   @media (max-width: 640px) {
@@ -91,6 +95,7 @@
     #panel h1 br { display: none; }
     #panelToggle { display: block; }
     #panel.collapsed .panel-body { display: none; }
+    #panel.collapsed #nowRoom { display: block; margin-top: -4px; }
     #info { margin-top: 4px; }
     #help { left: 10px; right: 10px; bottom: 10px; text-align: center; }
   }
@@ -130,6 +135,8 @@
     <!-- 휴대폰에서만 보이는 접기/펼치기 버튼 -->
     <button id="panelToggle" type="button" aria-controls="panelBody" aria-expanded="true">접기 ▴</button>
   </div>
+  <!-- 휴대폰에서 목록을 접었을 때 지금 보고 있는 방 이름 -->
+  <div id="nowRoom" aria-live="polite"></div>
   <div class="panel-body" id="panelBody">
     <div class="sub">방을 눌러 이동해 보세요</div>
     <button class="room-btn active" data-room="all"><span class="dot" style="background:#cbd5e1"></span>전체 보기</button>
@@ -569,7 +576,16 @@ const info = document.getElementById('info');
 
 /* ---------- 카메라 이동 ---------- */
 const HOME = { pos: new THREE.Vector3(0, 15, 14), target: new THREE.Vector3(0, 0, 0.3) };
-camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
+
+// 화면이 세로로 길면(휴대폰) 옆이 잘리지 않게 카메라를 그만큼 뒤로 물리기
+// 가로 화면은 1(그대로), 세로 휴대폰은 약 2배 멀리
+function viewScale() { return Math.min(2.4, Math.max(1, FIT_ASPECT / camera.aspect)); }
+const FIT_ASPECT = 1.05;   // 이 가로세로 비율보다 좁아지면 뒤로 물림
+function homePos() { return HOME.target.clone().add(HOME.pos.clone().sub(HOME.target).multiplyScalar(viewScale())); }
+function fitZoomRange() { controls.maxDistance = 35 * viewScale(); }
+
+fitZoomRange();
+camera.position.copy(homePos()); controls.target.copy(HOME.target);
 
 let tween = null;
 function flyTo(pos, target, dur = 1100) {
@@ -577,19 +593,22 @@ function flyTo(pos, target, dur = 1100) {
   controls.enabled = false;
 }
 
+const nowRoom = document.getElementById('nowRoom');
 function goRoom(id) {
   document.querySelectorAll('.room-btn').forEach(b => b.classList.toggle('active', b.dataset.room === id));
   if (id === 'all') {
-    flyTo(HOME.pos.clone(), HOME.target.clone());
+    flyTo(homePos(), HOME.target.clone());
     info.innerHTML = `<b>전체 보기</b><br>방 3 · 욕실 2 · 발코니 확장 전 구조<br>왼쪽 버튼이나 바닥 더블클릭으로 방을 골라 보세요.`;
+    nowRoom.innerHTML = `지금: <b>전체 보기</b> · 바닥을 두 번 탭하면 그 방으로`;
     return;
   }
   const r = rooms.find(r => r.id === id);
   const target = new THREE.Vector3(r.cx - OX, 0.6, r.cz - OZ);
   const dir = new THREE.Vector3(0.3, 1.5, 1).normalize();
-  const pos = target.clone().add(dir.multiplyScalar(r.size * 1.3 + 3));
+  const pos = target.clone().add(dir.multiplyScalar((r.size * 1.3 + 3) * viewScale()));
   flyTo(pos, target);
   info.innerHTML = `<b>${r.name}</b>${r.area ? ` · 약 ${r.area}㎡` : ''}<br>${r.desc}`;
+  nowRoom.innerHTML = `지금: <b>${r.name}</b>${r.area ? ` · 약 ${r.area}㎡` : ''}`;
 }
 
 /* ---------- 휴대폰에서 패널 접기/펼치기 ---------- */
@@ -627,17 +646,54 @@ document.getElementById('spinBtn').addEventListener('click', e => {
 });
 
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
-renderer.domElement.addEventListener('dblclick', e => {
-  mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+function goRoomAt(x, y) {
+  mouse.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
   ray.setFromCamera(mouse, camera);
   const hit = ray.intersectObjects(floors)[0];
   if (hit) goRoom(hit.object.userData.room);
+}
+
+// 휴대폰: 바닥을 손가락으로 두 번 톡톡 → 그 방으로 이동
+// (휴대폰 브라우저는 '두 번 탭'을 더블클릭으로 알려 주지 않는 경우가 많아서 직접 셈)
+const TAP_MOVE = 12, TAP_TIME = 300, DOUBLE_GAP = 350, DOUBLE_NEAR = 40;
+let tapStart = null, lastTap = null, lastTouchGo = 0;
+const fingers = new Set();
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  fingers.add(e.pointerId);
+  // 두 손가락(확대·이동) 중에는 탭으로 치지 않음
+  tapStart = fingers.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+});
+const fingerUp = e => {
+  if (e.pointerType !== 'touch') return;
+  fingers.delete(e.pointerId);
+  if (e.type !== 'pointerup' || !tapStart) { tapStart = null; return; }
+  const now = performance.now();
+  const isTap = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < TAP_MOVE && now - tapStart.t < TAP_TIME;
+  tapStart = null;
+  if (!isTap) { lastTap = null; return; }
+  if (lastTap && now - lastTap.t < DOUBLE_GAP && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < DOUBLE_NEAR) {
+    goRoomAt(e.clientX, e.clientY);
+    lastTouchGo = now;
+    lastTap = null;
+  } else {
+    lastTap = { x: e.clientX, y: e.clientY, t: now };
+  }
+};
+renderer.domElement.addEventListener('pointerup', fingerUp);
+renderer.domElement.addEventListener('pointercancel', fingerUp);
+
+// 컴퓨터: 마우스 더블클릭 (휴대폰에서 위에서 이미 처리했으면 한 번 더 하지 않음)
+renderer.domElement.addEventListener('dblclick', e => {
+  if (performance.now() - lastTouchGo < 600) return;
+  goRoomAt(e.clientX, e.clientY);
 });
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  fitZoomRange();   // 휴대폰을 가로·세로로 돌리면 확대 범위도 다시 맞춤
 });
 
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -645,7 +701,8 @@ const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function animate(now) {
   requestAnimationFrame(animate);
   if (tween) {
-    const t = Math.min(1, (now - tween.start) / tween.dur), k = ease(t);
+    // 버튼 누른 시각과 같은 시계(performance.now)로 재고, 0~1 사이로 묶어서 카메라가 튀지 않게
+    const t = Math.min(1, Math.max(0, (performance.now() - tween.start) / tween.dur)), k = ease(t);
     camera.position.lerpVectors(tween.p0, tween.p1, k);
     controls.target.lerpVectors(tween.t0, tween.t1, k);
     if (t >= 1) { tween = null; controls.enabled = true; }
