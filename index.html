@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 작품 포트폴리오</title>
+<!-- 공통 메뉴와 색·글꼴은 site.css에 있어요 (모든 페이지가 같이 씀) -->
+<link rel="stylesheet" href="site.css">
+<!-- 이 페이지만 쓰는 스타일과 동작은 style.css, script.js에 있어요 -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="has-nav">
+
+<!-- 공통 메뉴 (모든 페이지에 같은 메뉴가 있어요) -->
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="logo" href="index.html">나의 <span>작품실</span></a>
+    <nav>
+      <ul>
+        <li><a class="menu" href="index.html" aria-current="page">홈</a></li>
+        <li><a class="menu" href="my-arcade/game.html">벽돌깨기</a></li>
+        <li><a class="menu" href="my-arcade/home-3d.html">우리 집 3D</a></li>
+        <li><a class="menu" href="3D실습/world.html">숲 속 마을</a></li>
+        <li><a class="menu" href="index.html#guestbook">방명록</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <!-- 내 소개 (이름과 문장은 자유롭게 바꿔 주세요) -->
+  <section class="hero" id="about">
+    <div class="avatar" role="img" aria-label="프로필 그림"></div>
+    <div>
+      <h1>안녕하세요, 웹으로 놀거리를 만드는<br>○○○입니다.</h1>
+      <p>Claude와 함께 브라우저에서 바로 열리는 게임과 3D 공간을 만들고 있어요. 고전 게임부터 우리 동네 아파트, 숲 속 마을 RPG까지 하나씩 완성해 가는 중입니다.</p>
+      <div class="tags">
+        <span class="tag">HTML · CSS · JavaScript</span>
+        <span class="tag">Canvas 게임</span>
+        <span class="tag">Three.js 3D</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 작품 카드 -->
+  <section id="works">
+    <div class="section-head" data-reveal>
+      <h2>작품</h2>
+      <p>카드를 누르면 작품으로 이동해요 · 위 메뉴로 언제든 돌아올 수 있어요</p>
+    </div>
+    <div class="cards">
+
+      <a class="card" data-reveal href="my-arcade/game.html">
+        <div class="thumb t-brick" aria-hidden="true">
+          <div class="bricks" id="bricks"></div>
+          <div class="ball"></div>
+          <div class="paddle"></div>
+        </div>
+        <div class="card-body">
+          <span class="card-kind">2D 게임</span>
+          <h3>벽돌깨기</h3>
+          <p>패들로 공을 튕겨 벽돌을 모두 깨는 고전 게임. 3단계 레벨과 최고 점수 저장 기능이 있어요.</p>
+          <div class="keys"><kbd>←</kbd> <kbd>→</kbd> / 마우스 이동 · <kbd>Space</kbd> 발사 · <kbd>P</kbd> 일시정지</div>
+          <span class="play">플레이하기 →</span>
+        </div>
+      </a>
+
+      <a class="card" data-reveal href="my-arcade/home-3d.html">
+        <div class="thumb t-home" aria-hidden="true">
+          <div class="ground"></div>
+          <div class="bldg" style="left:22%; width:46px; height:104px;"></div>
+          <div class="bldg" style="left:44%; width:54px; height:124px;"></div>
+          <div class="bldg" style="left:68%; width:42px; height:84px;"></div>
+          <div class="tree" style="left:12%"></div>
+          <div class="tree" style="left:62%; transform:scale(.8)"></div>
+          <div class="tree" style="left:86%"></div>
+        </div>
+        <div class="card-body">
+          <span class="card-kind">3D 공간</span>
+          <h3>우리 집 3D</h3>
+          <p>우리 아파트 단지를 3D로 옮겨 놓은 작품. 마우스로 돌려 보고 확대하며 구석구석 둘러볼 수 있어요.</p>
+          <div class="keys">드래그 회전 · 휠 확대/축소</div>
+          <span class="play">둘러보기 →</span>
+        </div>
+      </a>
+
+      <a class="card" data-reveal href="3D실습/world.html">
+        <div class="thumb t-world" aria-hidden="true">
+          <div class="grass"></div>
+          <div class="pine" style="left:8%"></div>
+          <div class="pine" style="left:24%; transform:scale(.8); transform-origin:bottom"></div>
+          <div class="pine" style="left:78%"></div>
+          <div class="hut"></div>
+          <div class="gem" style="left:30%; bottom:30px"></div>
+          <div class="gem" style="left:70%; bottom:22px; animation-delay:.6s"></div>
+        </div>
+        <div class="card-body">
+          <span class="card-kind">3D 미니 RPG</span>
+          <h3>숲 속 마을 · 아이템 수집</h3>
+          <p>3인칭으로 마을을 돌아다니며 보석 5개를 모으면 클리어! 마을 NPC에게 말을 걸면 힌트를 줘요.</p>
+          <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 · <kbd>E</kbd> 대화 · <kbd>M</kbd> 소리</div>
+          <span class="play">모험 시작 →</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- 방명록 -->
+  <section id="guestbook">
+    <div class="section-head" data-reveal>
+      <h2>방명록</h2>
+      <p id="gb-count">0개의 글</p>
+    </div>
+    <div class="guestbook">
+      <form class="gb-form" id="gb-form" data-reveal>
+        <div>
+          <label for="gb-name">닉네임</label>
+          <input id="gb-name" maxlength="20" placeholder="예: 벽돌깨기장인" required>
+        </div>
+        <div>
+          <label for="gb-msg">소감</label>
+          <textarea id="gb-msg" maxlength="300" placeholder="작품을 본 소감을 남겨 주세요" required></textarea>
+        </div>
+        <div class="counter"><span id="gb-len">0</span> / 300</div>
+        <button class="submit" type="submit">남기기</button>
+        <p class="note">글은 지금 쓰고 있는 브라우저에만 저장돼요.</p>
+      </form>
+      <div class="gb-list" id="gb-list" data-reveal></div>
+    </div>
+  </section>
+
+</main>
+
+<footer data-reveal>
+  © 2026 나의 작품실 · Claude와 함께 만들었어요
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

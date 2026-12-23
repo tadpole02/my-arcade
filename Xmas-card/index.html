@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>트리 꾸미기 크리스마스 카드</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🎄 <strong>트리 카드</strong><span>나만의 트리를 꾸며 크리스마스 카드를 보내세요</span></div>
+    <div class="top-actions">
+      <button type="button" id="btn-undo" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button>
+      <button type="button" id="btn-redo" title="다시하기 (Ctrl+Y)">↷ 다시하기</button>
+      <button type="button" id="btn-clear">🧹 모두 지우기</button>
+      <button type="button" id="btn-download">⬇ 이미지 저장</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 소품 상자 -->
+    <aside class="panel palette">
+      <h2>🧺 소품 상자</h2>
+      <p class="hint">누르면 트리에 알아서 걸리고, 끌어다 원하는 곳에 놓을 수도 있어요.</p>
+      <div id="palette"></div>
+    </aside>
+
+    <!-- 카드 -->
+    <section class="stage">
+      <div class="card-wrap" id="card-wrap">
+        <svg id="card" viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="크리스마스 카드">
+          <defs id="defs"></defs>
+          <g id="bg-layer"></g>
+          <g id="tree-layer"></g>
+          <g id="text-layer"></g>
+          <g id="deco-layer"></g>
+          <g id="overlay"></g>
+        </svg>
+        <div class="snowfall" id="snowfall" aria-hidden="true"></div>
+      </div>
+      <p class="stage-hint">드래그로 이동 · <b>↻</b> 회전 · <b>⤡</b> 크기(또는 마우스 휠) · <b>✕</b>/Delete 삭제 · Ctrl+D 복제</p>
+    </section>
+
+    <!-- 설정 & 보내기 -->
+    <aside class="panel side">
+      <section class="box">
+        <h2>✨ 추천 꾸미기 세트</h2>
+        <p class="hint">한 번에 예쁘게! 적용한 뒤 마음대로 바꿔 보세요.</p>
+        <div id="presets" class="presets"></div>
+      </section>
+
+      <section class="box selected-box" id="selected-box" hidden>
+        <h2>🖐 선택한 소품: <span id="sel-name"></span></h2>
+        <label class="range">크기 <input type="range" id="sel-scale" min="30" max="300" step="1"><output id="sel-scale-out"></output></label>
+        <label class="range">회전 <input type="range" id="sel-rot" min="-180" max="180" step="1"><output id="sel-rot-out"></output></label>
+        <div class="btn-row">
+          <button type="button" data-act="front">맨 앞으로</button>
+          <button type="button" data-act="back">맨 뒤로</button>
+          <button type="button" data-act="flip">좌우 반전</button>
+          <button type="button" data-act="dup">복제</button>
+          <button type="button" data-act="del" class="danger">삭제</button>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2>🎨 카드 스타일</h2>
+        <div class="field"><span class="label">배경</span><div id="bg-options" class="swatches"></div></div>
+        <div class="field"><span class="label">트리</span><div id="tree-options" class="swatches"></div></div>
+        <label class="field"><span class="label">카드 제목</span><input id="in-title" maxlength="24" placeholder="Merry Christmas"></label>
+        <div class="two">
+          <label class="field"><span class="label">To.</span><input id="in-to" maxlength="14" placeholder="받는 사람"></label>
+          <label class="field"><span class="label">From.</span><input id="in-from" maxlength="14" placeholder="보내는 사람"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="in-snow"> 눈 내리는 효과 (화면에서만 보여요)</label>
+      </section>
+
+      <section class="box mail">
+        <h2>💌 카드 보내기</h2>
+        <label class="field"><span class="label">받는 사람 이메일</span>
+          <input id="mail-to" type="text" inputmode="email" autocomplete="email" placeholder="friend@example.com (쉼표로 여러 명)"></label>
+        <label class="field"><span class="label">메일 제목</span>
+          <input id="mail-subject" maxlength="100" placeholder="🎄 메리 크리스마스! 카드가 도착했어요"></label>
+        <label class="field"><span class="label">메시지 <small id="msg-count">0 / 800</small></span>
+          <textarea id="mail-message" rows="6" maxlength="800" placeholder="마음을 담은 메시지를 적어 주세요."></textarea></label>
+        <div class="chips-title">추천 문구</div>
+        <div class="chips" id="msg-templates"></div>
+        <button type="button" id="btn-preview" class="primary">미리보기 & 보내기 🎁</button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- 미리보기 / 보내기 -->
+  <dialog id="preview-dlg">
+    <form method="dialog" class="dlg">
+      <h2>💌 이렇게 보내져요</h2>
+      <div class="preview-body">
+        <img id="preview-img" alt="크리스마스 카드 미리보기">
+        <div class="letter">
+          <p class="letter-to" id="pv-to"></p>
+          <p class="letter-msg" id="pv-msg"></p>
+          <p class="letter-from" id="pv-from"></p>
+        </div>
+      </div>
+      <p class="pv-meta" id="pv-meta"></p>
+      <ol class="steps">
+        <li><b>카드 이미지 준비</b> — <button type="button" id="btn-copy-img" class="link">이미지 복사</button> 또는 <button type="button" id="btn-save-img" class="link">이미지 저장</button></li>
+        <li><b>메일 앱 열기</b> 또는 <b>Gmail로 쓰기</b> — 받는 사람·제목·메시지가 자동으로 채워져요.</li>
+        <li>메일 본문에 카드 이미지를 <b>붙여넣기(Ctrl+V)</b> 하거나 저장한 파일을 <b>첨부</b>한 뒤 보내기!</li>
+      </ol>
+      <div class="dlg-status" id="dlg-status" role="status"></div>
+      <div class="btn-row end">
+        <button value="close">닫기</button>
+        <button type="button" id="btn-gmail">Gmail로 쓰기</button>
+        <button type="button" id="btn-send" class="primary" autofocus>메일 앱 열기 ✉️</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="decorations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

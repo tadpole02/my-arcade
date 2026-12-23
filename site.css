@@ -1,0 +1,52 @@
+/* 모든 페이지가 함께 쓰는 공통 분위기 + 상단 메뉴 */
+:root {
+  --bg: #f6f4ef;
+  --ink: #1f2430;
+  --muted: #6b7180;
+  --line: #e3dfd6;
+  --card: #ffffff;
+  --accent: #2f6f5e;
+  --accent-soft: #e4f0ec;
+  --nav-h: 60px;
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
+.site-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--nav-h);
+  background: rgba(246, 244, 239, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font);
+  color: var(--ink);
+}
+.site-nav .nav-inner {
+  max-width: 1080px; height: 100%; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.site-nav .logo {
+  font-weight: 800; font-size: 17px; text-decoration: none; color: var(--ink);
+  letter-spacing: -0.02em; white-space: nowrap;
+}
+.site-nav .logo span { color: var(--accent); }
+.site-nav ul {
+  display: flex; gap: 2px; list-style: none; margin: 0; padding: 0;
+  overflow-x: auto; scrollbar-width: none;
+}
+.site-nav ul::-webkit-scrollbar { display: none; }
+.site-nav a.menu {
+  display: block; padding: 7px 13px; border-radius: 999px; white-space: nowrap;
+  text-decoration: none; font-size: 14.5px; color: var(--muted);
+}
+.site-nav a.menu:hover { background: var(--accent-soft); color: var(--accent); }
+.site-nav a.menu[aria-current="page"] { background: var(--accent); color: #fff; }
+
+/* 메뉴가 화면을 덮는 일반 페이지는 그만큼 내려서 시작 */
+body.has-nav { padding-top: var(--nav-h); }
+
+@media (max-width: 640px) {
+  .site-nav .nav-inner { padding: 0 12px; gap: 8px; }
+  .site-nav .logo { font-size: 15px; }
+  .site-nav a.menu { padding: 6px 10px; font-size: 13.5px; }
+}
