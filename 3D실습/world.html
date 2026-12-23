@@ -110,8 +110,65 @@
       border-radius: 4px; background: var(--lime); color: var(--bg);
     }
 
+    /* ── 휴대폰 조작: 왼쪽 조이스틱 + 오른쪽 대화 버튼 ──
+       손가락으로 만지는 기기에서만 body에 touch-ui가 붙고, 그때만 보여요. */
+    canvas { touch-action: none; }               /* 화면을 만져도 확대·스크롤되지 않게 */
+    .t-only, #joy, #talk-btn { display: none; }
+    body.touch-ui .k-only { display: none; }
+    body.touch-ui .t-only { display: inline; }
+    body.touch-ui { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+    body.touch-ui #joy {
+      display: block; position: fixed; z-index: 5;
+      left: 20px; bottom: calc(20px + env(safe-area-inset-bottom));
+      width: 128px; height: 128px; border-radius: 50%;
+      background: rgba(11, 13, 26, 0.55);
+      border: 2px solid rgba(163, 255, 51, 0.45);
+      box-shadow: 0 0 18px rgba(163, 255, 51, 0.2), inset 0 0 18px rgba(163, 255, 51, 0.08);
+      touch-action: none;
+    }
+    #joy .arrow { position: absolute; color: rgba(163, 255, 51, 0.55); font-size: 11px; line-height: 1; pointer-events: none; }
+    #joy .up { top: 7px; left: 50%; transform: translateX(-50%); }
+    #joy .down { bottom: 7px; left: 50%; transform: translateX(-50%); }
+    #joy .left { left: 8px; top: 50%; transform: translateY(-50%); }
+    #joy .right { right: 8px; top: 50%; transform: translateY(-50%); }
+    #joy .knob {
+      position: absolute; left: 50%; top: 50%;
+      width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+      background: var(--lime); opacity: 0.85;
+      box-shadow: 0 0 16px rgba(163, 255, 51, 0.6);
+      transition: transform 120ms ease-out; pointer-events: none;
+    }
+    #joy.on { border-color: var(--lime); }
+    #joy.on .knob { transition: none; opacity: 1; }
+
+    body.touch-ui #talk-btn {
+      display: flex; position: fixed; z-index: 5;
+      right: 24px; bottom: calc(40px + env(safe-area-inset-bottom));
+      width: 84px; height: 84px; border-radius: 50%;
+      flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font: inherit; font-size: 13px; font-weight: 700;
+      color: var(--muted); background: rgba(11, 13, 26, 0.6);
+      border: 2px solid var(--line);
+      touch-action: none; -webkit-tap-highlight-color: transparent;
+      transition: background var(--fast), color var(--fast), border-color var(--fast), box-shadow var(--fast);
+    }
+    #talk-btn .ico { font-size: 24px; line-height: 1; }
+    #talk-btn.ready { color: var(--bg); background: var(--lime); border-color: var(--lime); box-shadow: 0 0 22px rgba(163, 255, 51, 0.55); }
+    #talk-btn.pressed { transform: scale(0.94); }
+
+    /* 휴대폰에서는 조작 안내를 위쪽에 잠깐 보여 주고 사라지게 (아래는 조이스틱 자리) */
+    body.touch-ui #help {
+      top: calc(var(--nav-h) + 80px); bottom: auto; margin: 0 auto;
+      justify-content: center; text-align: center;
+      animation: helpAway 0.6s ease-in 10s forwards;
+    }
+    @keyframes helpAway { to { opacity: 0; visibility: hidden; } }
+    body.touch-ui #talk-prompt b { display: none; }   /* 휴대폰에는 E 키가 없으니 '대화하기'만 */
+
     @media (prefers-reduced-motion: reduce) {
       #hud.bump, #clear .box, .bubble.show { animation: none; }
+      #joy .knob, #talk-btn { transition: none; }
     }
   </style>
   <!-- NPC 그림 (NPC.jpg에서 잘라낸 것, world.html과 같은 폴더에 있어야 함) -->
@@ -143,16 +200,26 @@
   <div id="hud"><span class="label">GEMS</span><span class="val"><span id="count">0</span> / <span id="total">5</span></span></div>
   <button id="mute" title="소리 켜기/끄기 (M)">🔊</button>
   <div id="help">
-    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 방향키 이동</span>
+    <span class="k-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 방향키 이동</span>
+    <span class="t-only">🕹️ 왼쪽 원을 끌어서 이동</span>
     <span>보석에 가까이 가면 수집</span>
-    <span><kbd>E</kbd> NPC와 대화</span>
-    <span><kbd>M</kbd> 소리 끄기</span>
+    <span class="k-only"><kbd>E</kbd> NPC와 대화</span>
+    <span class="t-only">💬 친구 옆에서 대화 버튼</span>
+    <span class="k-only"><kbd>M</kbd> 소리 끄기</span>
   </div>
+
+  <!-- 휴대폰 조작 (손가락으로 만지는 기기에서만 보여요) -->
+  <div id="joy" aria-hidden="true">
+    <span class="arrow up">▲</span><span class="arrow down">▼</span>
+    <span class="arrow left">◀</span><span class="arrow right">▶</span>
+    <span class="knob"></span>
+  </div>
+  <button id="talk-btn" type="button" aria-label="대화하기"><span class="ico">💬</span>대화</button>
 
   <div id="bubble" class="bubble">
     <div class="name"></div>
     <div class="text"></div>
-    <div class="more">E 키: 다음 / 닫기</div>
+    <div class="more"><span class="k-only">E 키</span><span class="t-only">💬 버튼</span>: 다음 / 닫기</div>
   </div>
   <div id="talk-prompt"><b>E</b>대화하기</div>
 
@@ -1166,6 +1233,98 @@
       renderer.render(scene, camera);
     }
     animate();
+  </script>
+
+  <!-- 휴대폰 조작: 조이스틱·대화 버튼을 누르면 키보드의 W A S D / E 키를 대신 눌러 줘요.
+       (그래서 위쪽 게임 코드는 그대로 두고 휴대폰에서도 똑같이 움직여요) -->
+  <script>
+    (() => {
+      const joy = document.getElementById('joy');
+      const knob = joy.querySelector('.knob');
+      const talkBtn = document.getElementById('talk-btn');
+      const promptEl = document.getElementById('talk-prompt');
+      const bubbleEl = document.getElementById('bubble');
+
+      // 손가락으로 만지는 기기면 휴대폰 조작 보이기
+      const showTouchUi = () => document.body.classList.add('touch-ui');
+      if (window.matchMedia('(pointer: coarse)').matches) showTouchUi();
+      window.addEventListener('touchstart', showTouchUi, { once: true, passive: true });
+
+      // 키를 누른 것처럼 알려 주기
+      const press = (code, down) =>
+        window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code }));
+
+      // 지금 누르고 있는 방향 키들 (바뀐 것만 눌렀다 뗐다)
+      const held = new Set();
+      function hold(next) {
+        for (const c of [...held]) if (!next.has(c)) { press(c, false); held.delete(c); }
+        for (const c of next) if (!held.has(c)) { press(c, true); held.add(c); }
+      }
+
+      // ── 조이스틱 ──
+      const REACH = 40;      // 손잡이가 움직일 수 있는 거리(px)
+      const DEAD = 12;       // 이만큼은 살짝 만져도 안 움직임
+      const SLANT = 0.38;    // 8방향 나누는 기준 (sin 22.5°)
+      let finger = null;
+
+      function steer(e) {
+        const r = joy.getBoundingClientRect();
+        let dx = e.clientX - (r.left + r.width / 2);
+        let dy = e.clientY - (r.top + r.height / 2);
+        const dist = Math.hypot(dx, dy);
+        if (dist > REACH) { dx *= REACH / dist; dy *= REACH / dist; }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+
+        const next = new Set();
+        if (dist > DEAD) {
+          const x = dx / Math.hypot(dx, dy), y = dy / Math.hypot(dx, dy);
+          if (x > SLANT) next.add('KeyD');
+          if (x < -SLANT) next.add('KeyA');
+          if (y > SLANT) next.add('KeyS');
+          if (y < -SLANT) next.add('KeyW');
+        }
+        hold(next);
+      }
+      function letGo(e) {
+        if (e && e.pointerId !== finger) return;
+        finger = null;
+        joy.classList.remove('on');
+        knob.style.transform = '';
+        hold(new Set());
+      }
+
+      joy.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        finger = e.pointerId;
+        try { joy.setPointerCapture(finger); } catch (_) {}
+        joy.classList.add('on');
+        steer(e);
+      });
+      joy.addEventListener('pointermove', (e) => { if (e.pointerId === finger) steer(e); });
+      joy.addEventListener('pointerup', letGo);
+      joy.addEventListener('pointercancel', letGo);
+      joy.addEventListener('lostpointercapture', letGo);
+      window.addEventListener('blur', () => letGo());   // 다른 앱으로 넘어가면 멈추기
+
+      // ── 대화 버튼 (= E 키) ──
+      talkBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        talkBtn.classList.add('pressed');
+        press('KeyE', true);
+        press('KeyE', false);
+      });
+      const unpress = () => talkBtn.classList.remove('pressed');
+      talkBtn.addEventListener('pointerup', unpress);
+      talkBtn.addEventListener('pointercancel', unpress);
+      talkBtn.addEventListener('pointerleave', unpress);
+
+      // 친구 옆에 있거나 말풍선이 열려 있으면 대화 버튼을 밝게
+      (function glow() {
+        const ready = promptEl.classList.contains('show') || bubbleEl.classList.contains('show');
+        talkBtn.classList.toggle('ready', ready);
+        requestAnimationFrame(glow);
+      })();
+    })();
   </script>
 </body>
 </html>
