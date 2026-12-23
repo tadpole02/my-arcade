@@ -3,69 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>숲 속 마을 - 아이템 수집</title>
+  <title>숲 속 마을 — 나의 작품실</title>
   <link rel="stylesheet" href="../site.css" />
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #87ceeb; font-family: var(--font); }
+    /* 어두운 네온 디자인 (Stitch 숲 속 마을 시안의 라임 네온 기준) — 3D 마을과 게임 동작은 아래 스크립트 그대로 */
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #87ceeb; font-family: var(--font); color-scheme: dark; }
+    body { --page: var(--lime); word-break: keep-all; }   /* 이 작품의 네온색: 라임 */
 
-    /* 왼쪽 위: 수집 개수 */
+    /* 왼쪽 위: 보석 수집 개수 */
     #hud {
       position: fixed; top: calc(var(--nav-h) + 12px); left: 12px;
-      padding: 8px 14px; border-radius: 10px;
-      background: rgba(31, 36, 48, 0.6); color: #fff;
-      font-size: 20px; font-weight: 800;
-      user-select: none;
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 8px 16px; border-radius: 10px;
+      background: rgba(11, 13, 26, 0.82); border: 1px solid rgba(163, 255, 51, 0.55);
+      box-shadow: 0 0 18px rgba(163, 255, 51, 0.18);
+      color: var(--ink); user-select: none;
     }
+    #hud .label { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; color: var(--muted); }
+    #hud .val { font-family: var(--mono); font-size: 20px; line-height: 24px; color: var(--lime); font-variant-numeric: tabular-nums; }
     #hud.bump { animation: bump 0.3s ease-out; }
-    @keyframes bump { 50% { transform: scale(1.2); } }
+    @keyframes bump { 50% { transform: scale(1.15); } }
 
-    /* 왼쪽 아래: 조작 안내 */
     /* 오른쪽 위: 소리 켜기/끄기 */
     #mute {
       position: fixed; top: calc(var(--nav-h) + 12px); right: 12px;
-      width: 44px; height: 44px; border: none; border-radius: 50%;
-      background: rgba(31, 36, 48, 0.6); color: #fff; font-size: 20px;
-      cursor: pointer;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(11, 13, 26, 0.82); border: 1px solid var(--line);
+      color: #fff; font-size: 19px; cursor: pointer;
+      transition: border-color var(--fast), box-shadow var(--fast);
     }
-    #mute:hover { background: rgba(0, 0, 0, 0.65); }
+    #mute:hover { border-color: var(--lime); box-shadow: 0 0 14px rgba(163, 255, 51, 0.3); }
+    #mute:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
 
+    /* 왼쪽 아래: 조작 안내 */
     #help {
-      position: fixed; bottom: 12px; left: 12px;
-      padding: 6px 10px; border-radius: 8px;
-      background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 13px;
-      user-select: none;
+      position: fixed; bottom: 12px; left: 12px; right: 12px; width: fit-content; max-width: calc(100% - 24px);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+      padding: 8px 12px; border-radius: 10px;
+      background: rgba(11, 13, 26, 0.82); border: 1px solid var(--line);
+      color: var(--muted); font-size: 12.5px; user-select: none;
+    }
+    #help span { white-space: nowrap; }
+    #help kbd {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.4px; color: var(--ink);
+      padding: 2px 6px; margin-right: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
     }
 
     /* 클리어 화면 */
     #clear {
       position: fixed; inset: 0;
       display: none; align-items: center; justify-content: center;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(11, 13, 26, 0.6); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
     }
     #clear.show { display: flex; }
     #clear .box {
-      padding: 28px 40px; border-radius: 18px; text-align: center;
-      background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      padding: 32px 44px; border-radius: 16px; text-align: center;
+      background: var(--card); border: 1px solid var(--lime);
+      box-shadow: 0 0 32px rgba(163, 255, 51, 0.25);
       animation: pop 0.4s ease-out;
     }
     @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
-    #clear h1 { margin: 0 0 8px; font-size: 32px; color: var(--accent); letter-spacing: -0.02em; }
-    #clear p  { margin: 0 0 20px; font-size: 16px; color: var(--muted); }
+    #clear h1 { margin: 0 0 8px; font-family: var(--display); font-weight: 400; font-size: 34px; color: var(--lime); }
+    #clear p  { margin: 0 0 22px; font-size: 16px; color: var(--muted); }
     #restart {
-      padding: 10px 28px; border: none; border-radius: 999px;
-      background: var(--accent); color: #fff; font: inherit; font-size: 18px; font-weight: bold;
-      cursor: pointer;
+      padding: 10px 32px; border: none; border-radius: 10px;
+      background: var(--lime); color: var(--bg); font: inherit; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: box-shadow var(--fast);
     }
-    #restart:hover { filter: brightness(1.1); }
+    #restart:hover { box-shadow: 0 0 18px rgba(163, 255, 51, 0.45); }
+    #restart:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
 
     /* NPC 말풍선 (3D 위치를 화면 좌표로 바꿔서 따라다님) */
     .bubble {
       position: fixed; left: 0; top: 0;
       display: none;
       transform: translate(-50%, calc(-100% - 12px));
-      max-width: 240px; padding: 10px 14px; border-radius: 12px;
-      background: #fff; color: #333; font-size: 14px; line-height: 1.45;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      max-width: 250px; padding: 10px 14px; border-radius: 12px;
+      background: var(--card); color: var(--ink); font-size: 14px; line-height: 1.5;
+      border: 1px solid rgba(163, 255, 51, 0.6);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
       pointer-events: none; user-select: none;
     }
     .bubble.show { display: block; animation: bubbleIn 0.18s ease-out; }
@@ -73,23 +89,29 @@
     .bubble::after {
       content: ''; position: absolute; left: 50%; bottom: -8px;
       transform: translateX(-50%);
-      border: 8px solid transparent; border-bottom: 0; border-top-color: #fff;
+      border: 8px solid transparent; border-bottom: 0; border-top-color: var(--card);
     }
-    .bubble .name { font-weight: bold; color: var(--accent); margin-bottom: 2px; }
-    .bubble .more { margin-top: 4px; font-size: 11px; color: #999; text-align: right; }
+    .bubble .name { font-weight: bold; color: var(--lime); margin-bottom: 2px; }
+    .bubble .more { margin-top: 4px; font-size: 11px; color: var(--muted); text-align: right; }
 
     /* "E 대화하기" 안내 */
     #talk-prompt {
       position: fixed; left: 0; top: 0; display: none;
       transform: translate(-50%, calc(-100% - 8px));
       padding: 4px 10px; border-radius: 999px;
-      background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 13px;
+      background: rgba(11, 13, 26, 0.85); border: 1px solid rgba(163, 255, 51, 0.5);
+      color: var(--ink); font-size: 13px;
       pointer-events: none; user-select: none; white-space: nowrap;
     }
     #talk-prompt.show { display: block; }
     #talk-prompt b {
       display: inline-block; padding: 0 6px; margin-right: 4px;
-      border-radius: 4px; background: #fff; color: #333;
+      font-family: var(--mono); font-weight: 400; font-size: 11px;
+      border-radius: 4px; background: var(--lime); color: var(--bg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #hud.bump, #clear .box, .bubble.show { animation: none; }
     }
   </style>
   <!-- NPC 그림 (NPC.jpg에서 잘라낸 것, world.html과 같은 폴더에 있어야 함) -->
@@ -106,20 +128,26 @@
   <header class="site-nav">
     <div class="nav-inner">
       <a class="logo" href="../index.html">나의 <span>작품실</span></a>
-      <nav>
+      <nav aria-label="주 메뉴">
         <ul>
           <li><a class="menu" href="../index.html">홈</a></li>
           <li><a class="menu" href="../my-arcade/game.html">벽돌깨기</a></li>
           <li><a class="menu" href="../my-arcade/home-3d.html">우리 집 3D</a></li>
           <li><a class="menu" href="world.html" aria-current="page">숲 속 마을</a></li>
+          <li><a class="menu" href="../Xmas-card/index.html">크리스마스 카드</a></li>
           <li><a class="menu" href="../index.html#guestbook">방명록</a></li>
         </ul>
       </nav>
     </div>
   </header>
-  <div id="hud">💎 <span id="count">0</span> / <span id="total">5</span></div>
+  <div id="hud"><span class="label">GEMS</span><span class="val"><span id="count">0</span> / <span id="total">5</span></span></div>
   <button id="mute" title="소리 켜기/끄기 (M)">🔊</button>
-  <div id="help">WASD / 방향키로 이동 · 보석에 가까이 가면 수집 · NPC 옆에서 E 키로 대화 · M 키로 소리 끄기</div>
+  <div id="help">
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 방향키 이동</span>
+    <span>보석에 가까이 가면 수집</span>
+    <span><kbd>E</kbd> NPC와 대화</span>
+    <span><kbd>M</kbd> 소리 끄기</span>
+  </div>
 
   <div id="bubble" class="bubble">
     <div class="name"></div>

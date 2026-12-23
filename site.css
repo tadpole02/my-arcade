@@ -1,22 +1,44 @@
-/* 모든 페이지가 함께 쓰는 공통 분위기 + 상단 메뉴 */
+/* 모든 페이지가 함께 쓰는 공통 분위기 + 상단 메뉴 — 어두운 네온 아케이드
+   기준: stitch_dark_neon_portfolio_design_brief_3 (design_system.md) */
+@import url("https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;700&family=Silkscreen&display=swap");
+
 :root {
-  --bg: #f6f4ef;
-  --ink: #1f2430;
-  --muted: #6b7180;
-  --line: #e3dfd6;
-  --card: #ffffff;
-  --accent: #2f6f5e;
-  --accent-soft: #e4f0ec;
+  --bg: #0b0d1a;          /* 바탕 */
+  --card: #141833;        /* 카드·칸 */
+  --elev: #1b2042;        /* 한 단계 밝은 칸 */
+  --line: #262b52;        /* 테두리·구분선 */
+  --ink: #e8ecff;         /* 본문 글 */
+  --muted: #8b93b8;       /* 보조 글 */
+  --accent: #22e5ff;      /* 대표 네온: 시안 */
+  --accent-soft: rgba(34, 229, 255, 0.12);
+  --pink: #ff3fa4;        /* 보조 네온: 마젠타 */
+  --orange: #ff6b4a;      /* 벽돌깨기 */
+  --lime: #a3ff33;        /* 숲 속 마을 */
+  --gold: #ffb833;        /* 크리스마스 카드 */
+  --danger: #ff5c7c;
+  --page: var(--accent);  /* 페이지마다 자기 작품 색으로 바꿔 씀 */
   --nav-h: 60px;
-  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font: "Noto Sans KR", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+  --display: "Do Hyeon", "Noto Sans KR", sans-serif;
+  --mono: "Silkscreen", ui-monospace, monospace;
+  --fast: 180ms ease-out;
+}
+
+/* 아주 옅은 32px 격자 바탕 (필요한 페이지에서 class="grid-bg") */
+.grid-bg {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, rgba(38, 43, 82, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 43, 82, 0.24) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 .site-nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
   height: var(--nav-h);
-  background: rgba(246, 244, 239, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(11, 13, 26, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
   font-family: var(--font);
   color: var(--ink);
@@ -26,27 +48,34 @@
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
 .site-nav .logo {
-  font-weight: 800; font-size: 17px; text-decoration: none; color: var(--ink);
-  letter-spacing: -0.02em; white-space: nowrap;
+  font-family: var(--display); font-weight: 400; font-size: 22px;
+  text-decoration: none; color: var(--ink); white-space: nowrap;
 }
-.site-nav .logo span { color: var(--accent); }
+.site-nav .logo span {
+  color: var(--accent);
+  text-shadow: 0 0 10px rgba(34, 229, 255, 0.55), 0 0 22px rgba(34, 229, 255, 0.25);
+}
 .site-nav ul {
-  display: flex; gap: 2px; list-style: none; margin: 0; padding: 0;
+  display: flex; gap: 4px; list-style: none; margin: 0; padding: 0;
   overflow-x: auto; scrollbar-width: none;
 }
 .site-nav ul::-webkit-scrollbar { display: none; }
 .site-nav a.menu {
-  display: block; padding: 7px 13px; border-radius: 999px; white-space: nowrap;
-  text-decoration: none; font-size: 14.5px; color: var(--muted);
+  display: block; padding: 5px 14px; border-radius: 999px; white-space: nowrap;
+  text-decoration: none; font-size: 12.5px; font-weight: 600; color: var(--muted);
+  border: 1px solid transparent;
+  transition: color var(--fast), border-color var(--fast);
 }
-.site-nav a.menu:hover { background: var(--accent-soft); color: var(--accent); }
-.site-nav a.menu[aria-current="page"] { background: var(--accent); color: #fff; }
+.site-nav a.menu:hover { color: var(--ink); border-color: var(--line); }
+/* 지금 보고 있는 페이지는 그 작품의 네온색으로 켜짐 */
+.site-nav a.menu[aria-current="page"] { background: var(--card); color: var(--page); border-color: var(--page); }
+.site-nav a:focus-visible { outline: 2px solid var(--page); outline-offset: 2px; }
 
 /* 메뉴가 화면을 덮는 일반 페이지는 그만큼 내려서 시작 */
 body.has-nav { padding-top: var(--nav-h); }
 
 @media (max-width: 640px) {
   .site-nav .nav-inner { padding: 0 12px; gap: 8px; }
-  .site-nav .logo { font-size: 15px; }
-  .site-nav a.menu { padding: 6px 10px; font-size: 13.5px; }
+  .site-nav .logo { font-size: 19px; }
+  .site-nav a.menu { padding: 5px 10px; font-size: 12px; }
 }

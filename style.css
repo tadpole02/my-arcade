@@ -1,27 +1,6 @@
 /* 포트폴리오 첫 화면(index.html) 전용 스타일 — 어두운 네온 아케이드
    기준: stitch_dark_neon_portfolio_design_brief_3 (design_system.md + 첫 화면 시안)
-   site.css의 공통 메뉴는 그대로 두고, 이 페이지에서만 색과 모양을 덮어써요.
-   (다른 작품 페이지의 메뉴는 바뀌지 않아요) */
-
-:root {
-  --bg: #0b0d1a;          /* 바탕 */
-  --card: #141833;        /* 카드·칸 */
-  --elev: #1b2042;        /* 한 단계 밝은 칸 */
-  --line: #262b52;        /* 테두리·구분선 */
-  --ink: #e8ecff;         /* 본문 글 */
-  --muted: #8b93b8;       /* 보조 글 */
-  --accent: #22e5ff;      /* 대표 네온: 시안 */
-  --accent-soft: rgba(34, 229, 255, 0.12);
-  --pink: #ff3fa4;        /* 보조 네온: 마젠타 */
-  --orange: #ff6b4a;      /* 벽돌깨기 */
-  --lime: #a3ff33;        /* 숲 속 마을 */
-  --gold: #ffb833;        /* 크리스마스 카드 */
-  --danger: #ff5c7c;
-  --font: "Noto Sans KR", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
-  --display: "Do Hyeon", "Noto Sans KR", sans-serif;
-  --mono: "Silkscreen", ui-monospace, monospace;
-  --fast: 180ms ease-out;
-}
+   색·글꼴 변수와 상단 메뉴는 모든 페이지가 함께 쓰는 site.css에 있어요. */
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); color-scheme: dark; }
@@ -43,23 +22,6 @@ body {
 a { color: inherit; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 .mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.4px; }
-
-/* ── 상단 메뉴 (이 페이지만 네온으로) ── */
-.site-nav { background: rgba(11, 13, 26, 0.85); border-bottom-color: var(--line); }
-.site-nav .logo { font-family: var(--display); font-weight: 400; font-size: 22px; letter-spacing: 0; }
-.site-nav .logo span {
-  color: var(--accent);
-  text-shadow: 0 0 10px rgba(34, 229, 255, 0.55), 0 0 22px rgba(34, 229, 255, 0.25);
-}
-.site-nav ul { gap: 4px; }
-.site-nav a.menu {
-  font-size: 12.5px; font-weight: 600; color: var(--muted);
-  padding: 5px 14px; border: 1px solid transparent;
-  transition: color var(--fast), border-color var(--fast);
-}
-.site-nav a.menu:hover { background: transparent; color: var(--ink); border-color: var(--line); }
-.site-nav a.menu[aria-current="page"] { background: var(--card); color: var(--accent); border-color: var(--accent); }
-.site-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ── 소개 ── */
 .hero { padding: 48px 0 32px; display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center; }

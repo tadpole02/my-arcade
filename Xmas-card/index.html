@@ -3,10 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>트리 꾸미기 크리스마스 카드</title>
+  <title>크리스마스 카드 — 나의 작품실</title>
+  <!-- 공통 메뉴·색·글꼴(site.css) 다음에 이 카드 전용 스타일(style.css) -->
+  <link rel="stylesheet" href="../site.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="has-nav grid-bg">
+  <!-- 공통 메뉴 (모든 페이지에 같은 메뉴가 있어요) -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="logo" href="../index.html">나의 <span>작품실</span></a>
+      <nav aria-label="주 메뉴">
+        <ul>
+          <li><a class="menu" href="../index.html">홈</a></li>
+          <li><a class="menu" href="../my-arcade/game.html">벽돌깨기</a></li>
+          <li><a class="menu" href="../my-arcade/home-3d.html">우리 집 3D</a></li>
+          <li><a class="menu" href="../3D실습/world.html">숲 속 마을</a></li>
+          <li><a class="menu" href="index.html" aria-current="page">크리스마스 카드</a></li>
+          <li><a class="menu" href="../index.html#guestbook">방명록</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
   <header class="topbar">
     <div class="brand">🎄 <strong>트리 카드</strong><span>나만의 트리를 꾸며 크리스마스 카드를 보내세요</span></div>
     <div class="top-actions">
