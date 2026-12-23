@@ -129,10 +129,32 @@
     .stage-grid { grid-template-columns: 1fr; }
     .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
   }
+  /* ── 휴대폰·태블릿: 점수판 + 게임판 + 방향키가 한 화면에 다 들어오게 ──
+     게임판 크기를 화면 높이에 맞춰 줄이고, 방향키를 게임판 바로 아래로 올려요.
+     (--cab-chrome = 게임판을 뺀 캐비닛 나머지 높이: 여백·점수판·방향키) */
+  @media (max-width: 860px), (pointer: coarse) {
+    .cabinet { --cab-chrome: 210px; scroll-margin-top: calc(var(--nav-h) + 8px); }
+    .bar { order: 1; }                       /* '다시 하기' 줄은 방향키 아래로 */
+    .wrap {
+      margin-inline: auto;
+      width: min(100%, max(220px, calc((100vh - var(--nav-h) - var(--cab-chrome)) * 480 / 560)));
+      width: min(100%, max(220px, calc((100svh - var(--nav-h) - var(--cab-chrome)) * 480 / 560)));
+    }
+  }
   @media (max-width: 560px) {
-    main.detail { padding: 20px 12px 40px; }
-    .cabinet { padding: 10px; }
-    .touch button { height: 60px; }
+    /* 휴대폰은 화면이 짧아서 설명 한 줄은 숨기고 제목을 작게 (설명은 게임판 안내에도 있어요) */
+    main.detail { padding: 12px 12px 40px; }
+    .detail h1 { margin: 4px 0 10px; font-size: 28px; }
+    .detail-desc { display: none; }
+    /* 휴대폰에서는 제목 영역(약 90px)까지 빼서, 처음 열자마자 방향키까지 다 보이게 */
+    .cabinet { --cab-chrome: 224px; padding: 8px; gap: 8px; }
+    /* 점수판을 한 줄로 납작하게 */
+    .hud { padding: 6px 12px; }
+    .hud > div { flex-direction: row; align-items: baseline; gap: 6px; }
+    .hud .right { justify-content: flex-end; }
+    .hud-val { font-size: 16px; line-height: 22px; }
+    .touch { grid-template-columns: 1fr 76px 1fr; gap: 8px; }
+    .touch button { height: 56px; }
   }
   @media (prefers-reduced-motion: reduce) {
     button, .back { transition: none; }
@@ -556,6 +578,25 @@
     : '방향키(← →) 또는 마우스로 패들을 움직이세요.<br>스페이스바나 클릭으로 공을 발사합니다.', '시작하기');
   loop();
 })();
+</script>
+<script>
+  // 휴대폰에서 '시작하기'·'다시 하기'를 누르면, 게임판과 방향키가 한 화면에 들어오도록 살짝 스크롤
+  // (게임 동작과는 따로 떨어진 화면 맞춤 코드예요)
+  (() => {
+    const small = window.matchMedia('(max-width: 860px), (pointer: coarse)');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const cabinet = document.querySelector('.cabinet');
+    const fit = () => {
+      if (!small.matches) return;
+      const r = cabinet.getBoundingClientRect();
+      const navH = document.querySelector('.site-nav').offsetHeight;
+      if (r.top < navH || r.bottom > window.innerHeight) {
+        cabinet.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+      }
+    };
+    document.getElementById('overlayBtn').addEventListener('click', fit);
+    document.getElementById('restartBtn').addEventListener('click', fit);
+  })();
 </script>
 </body>
 </html>
